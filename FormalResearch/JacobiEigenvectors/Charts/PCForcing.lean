@@ -6,6 +6,7 @@ public import FormalResearch.JacobiEigenvectors.Charts.PCCoordSoft
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordBulkC4Jets
 public import FormalResearch.JacobiEigenvectors.Charts.WeberCoordSoftModel
 public import FormalResearch.JacobiEigenvectors.Charts.BulkWeberCorrector
+public import FormalResearch.JacobiEigenvectors.TheoremA.BandFacts
 
 /-!
 # Paper J, charts (Phase III, soft S2): the first-order PC forcing `f₂`, shift `μ₂`, and corrector `B̂₁`
@@ -506,9 +507,19 @@ lemma pcV0bar_pcG0_jetFam {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
         dsimp only [φV0]; unfold pcG0; rw [one_div, Real.sqrt_inv]
   exact ⟨hV0_J5, hG0_J5, hV0_pos⟩
 
-/-- `pcForcing2X` is a `C^3` `JetFam` on `Icc (-η) η` under `SoftPCCoordC6Data` + `EK F K 1 8`. -/
+/-- **Regularity extracted from `(E_K)` with `K = 1`** (`regBudget 1 = 18 ≤ r`): `G_0, B_0 ∈ C^13` and `G_2, B_2 ∈ C^8`. -/
+theorem EK.one_reg {Par : Type*} [TopologicalSpace Par] {F : SymbolFamily Par} {K : Set Par} {r : ℕ}
+    (hEK : EK F K 1 r) :
+    PrincipalReg F K 13 ∧ (JetReg (F.G 2) K F.L 8 ∧ JetReg (F.B 2) K F.L 8) := by
+  have hb := hEK.budget
+  simp [regBudget] at hb
+  refine ⟨principalReg_mono (hEK.reg 0 (by norm_num)) (by omega), ?_⟩
+  have h1 := hEK.reg 1 (by norm_num)
+  exact ⟨FormalResearch.JacobiEigenvectors.TheoremA.jetReg_mono (by omega) h1.1, FormalResearch.JacobiEigenvectors.TheoremA.jetReg_mono (by omega) h1.2⟩
+
+/-- `pcForcing2X` is a `C^3` `JetFam` on `Icc (-η) η` under `SoftPCCoordC6Data` + `EK F K 1 r`. -/
 lemma pcForcing2X_jetFam {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} {η : ℝ} (hη : 0 < η) (hH : HypOn F K) (hEK : EK F K 1 8) (uc : Par → ℝ)
+    {K : Set Par} {η : ℝ} (hη : 0 < η) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r) (uc : Par → ℝ)
     (huc_cont : ContinuousOn uc K) (D : SoftPCCoordC6Data F K η uc)
     {δ1 Cmu1 : ℝ} (hδ1_le : δ1 ≤ D.δ0)
     (hmu0_bd : ∀ μ ∈ K, ∀ α ∈ Icc (-δ1) δ1, D.mu0 μ α ≤ Cmu1)
@@ -525,7 +536,7 @@ lemma pcForcing2X_jetFam {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
   have hE_lt : -2 * η - D.ε < 2 * η + D.ε := by linarith
   have hI_u : UniqueDiffOn ℝ I := uniqueDiffOn_Icc hI_lt
   have hI2_u : UniqueDiffOn ℝ I2 := uniqueDiffOn_Icc hI2_lt
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hsubKP : KP1 ⊆ K ×ˢ Icc (-D.δ0) D.δ0 := prod_mono Subset.rfl (Icc_subset_Icc (by linarith) hδ1_le)
   have hζ_jet1 : JetFam KP1 E 6 (fun p => D.zeta p.1 p.2) := D.zeta_jet.mono_set hsubKP
   have hμ0_cont1 : ContinuousOn (fun p : Par × ℝ => D.mu0 p.1 p.2) KP1 := D.mu0_cont.mono hsubKP
@@ -567,12 +578,12 @@ lemma pcForcing2X_jetFam {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
     ⟨by linarith [(D.uc_eps μ hμ).1, hx.1], by linarith [(D.uc_eps μ hμ).2, hx.2]⟩
   have hG2_J3 : JetFam KP1 I 3 (fun p x => F.G 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).1.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).1.2 j (by omega)⟩ hmemI
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.1.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.1.2 j (by omega)⟩ hmemI
   have hB2_J3 : JetFam KP1 I 3 (fun p x => F.B 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).2.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).2.2 j (by omega)⟩ hmemI
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.2.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.2.2 j (by omega)⟩ hmemI
   have hQ2_J3 : JetFam KP1 I 3 (fun p => pcQ2 F uc p.1) := hB2_J3.neg
   have hP2_J3 : JetFam KP1 I 3 (fun p => pcP2 F uc p.1) := by
     have huc_J := (JetFam.const hI_u (huc_cont.comp (continuousOn_fst (s := KP1)) (fun p hp => hp.1)) 3).add hI_u (JetFam.id hI_u 3)
@@ -682,13 +693,13 @@ lemma pcForcing2X_jetFam {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
 /-! ### Section 4: Goal 2 headline theorem `exists_pc_mu2_B1hat` -/
 
 /-- **Goal 2 (`lem:cha-PCcoord` (2), `eq:cha-defect-odd`, `eq:cha-weberOlver`, `eq:cha-mu2r` at `m = 1`)**:
-from `SoftPCCoordC6Data` + `HypOn F K` + `EK F K 1 6`, constructs the shrunk energy half-width `δ₁ ∈ (0, δ₀]`,
+from `SoftPCCoordC6Data` + `HypOn F K` + `EK F K 1 r`, constructs the shrunk energy half-width `δ₁ ∈ (0, δ₀]`,
 the `z`-radius `Rz = dm * η / 2`, the first-order shift `μ₂(μ, α)` (`muS 1`), and the bounded `C^1` corrector
 `B̂₁(μ, α, z)` on `[-Rz, Rz]` with uniform bounds, joint continuity, and the exact cancellation identity:
 for all `x ∈ [-η, η]` with `|ζ(μ, α, x)| ≤ Rz`,
 `pcDefectA2Zero - μ₂ ζ' √V̄₀ = -(1/2) ζ' √V̄₀ ((ζ² - 4 μ₀) ∂_z B̂₁(ζ) + ζ B̂₁(ζ))`. -/
 theorem exists_pc_mu2_B1hat {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) :
@@ -708,7 +719,7 @@ theorem exists_pc_mu2_B1hat {Par : Type*} [TopologicalSpace Par] (F : SymbolFami
             ((D.zeta μ α x ^ 2 - 4 * D.mu0 μ α) *
               derivWithin (B1hat μ α) (Icc (-Rz) Rz) (D.zeta μ α x) +
               D.zeta μ α x * B1hat μ α (D.zeta μ α x))) := by
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
   have hdp : 0 < D.dp := lt_of_lt_of_le D.hdm D.hdmp

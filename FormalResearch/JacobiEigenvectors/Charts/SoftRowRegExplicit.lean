@@ -32,7 +32,7 @@ variable {Par : Type*} [TopologicalSpace Par]
 set_option maxHeartbeats 800000 in
 /-- **The explicit soft patch-2 row bounds of `SoftRowReg`** (module docstring). -/
 theorem soft_rowreg_explicit (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (hH : HypOn F K)
-    (hEK : EK F K 1 8) {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
+    {r : ℕ} (hEK : EK F K 1 r) {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) {mu2 : Par → ℝ → ℝ} {δ2 Cmu2 : ℝ} (hδ2 : 0 < δ2) (hδ2_le0 : δ2 ≤ D.δ0)
     (hδ2_μ : δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2)) (hmu2_bd : ∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) :

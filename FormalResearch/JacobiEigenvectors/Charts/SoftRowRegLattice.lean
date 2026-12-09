@@ -30,7 +30,7 @@ variable {Par : Type*} [TopologicalSpace Par]
 
 set_option maxHeartbeats 600000 in
 /-- **Lattice defect row `=` model row `+ O(h⁴)`** on the collar (module docstring). -/
-theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) {mu2 : Par → ℝ → ℝ} {δ2 εc Bg Bp : ℝ} (hδ2_le0 : δ2 ≤ D.δ0)
@@ -48,7 +48,7 @@ theorem soft_lat_diff (F : SymbolFamily Par) {K : Set Par} (hK : IsCompact K) (h
             (pcPiM (D.zeta μ α) (pcMuM (D.mu0 μ α) (mu2 μ α))) ux (F.step N) i -
           pcRowM F uc (D.zeta μ α) (D.mu0 μ α) (mu2 μ α) μ ux (F.step N) i| ≤
           Cd * F.step N ^ 4 := by
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
   obtain ⟨CP, h0P, hCP0, hh0P, hPP_err⟩ := pcPP_taylor2_err F hK hH hEK hη D.hε uc huc_cont D.uc_eps

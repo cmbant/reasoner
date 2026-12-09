@@ -274,7 +274,7 @@ private lemma sqrt_taylor2_bound {P0 P2 R e0 B2 CR h : ℝ}
 /-- `O(h^4)` interior Taylor comparison for `pcPP`:
 `|pcPP F μ N (uc μ + x) h - (pcP0 F uc μ x + h^2 * pcP2 F uc μ x)| ≤ CP * h^4`. -/
 lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (uc : Par → ℝ) (huc_cont : ContinuousOn uc K)
     (huc_eps : ∀ μ ∈ K, 0 < uc μ - 2 * η - ε ∧ uc μ + 2 * η + ε < F.L) :
     ∃ CP h0 : ℝ, 0 ≤ CP ∧ 0 < h0 ∧
@@ -282,14 +282,14 @@ lemma pcPP_taylor2_err {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
         |pcPP F μ N (uc μ + x) (F.step N) - (pcP0 F uc μ x + F.step N ^ 2 * pcP2 F uc μ x)| ≤ CP * F.step N ^ 4 := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
   · exact ⟨0, 1, le_rfl, one_pos, fun _ h => h.elim⟩
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hP0_pos := pcP0_pos_on F hε hH uc huc_eps
   set I2e := Icc (-2 * η - ε / 2) (2 * η + ε / 2)
   have hI2e_ne : I2e.Nonempty := ⟨0, by constructor <;> linarith⟩
   have hG0c : ContinuousOn (fun p : Par × ℝ => F.G 0 p.1 p.2) (K ×ˢ Icc 0 F.L) := by
     simpa only [iteratedDerivWithin_zero] using hR6.1.2 0 (by norm_num)
   have hG2c : ContinuousOn (fun p : Par × ℝ => F.G 2 p.1 p.2) (K ×ˢ Icc 0 F.L) := by
-    simpa only [iteratedDerivWithin_zero] using (hEK.reg 1 (by omega)).1.2 0 (by norm_num)
+    simpa only [iteratedDerivWithin_zero] using (EK.one_reg hEK).2.1.2 0 (by norm_num)
   have hP0_cont : ContinuousOn (fun p : Par × ℝ => pcP0 F uc p.1 p.2) (K ×ˢ I2e) := by
     unfold pcP0 E0
     have h1 : ContinuousOn (fun p : Par × ℝ => uc p.1 + p.2) (K ×ˢ I2e) :=
@@ -401,13 +401,13 @@ packages all model-level estimates (`g0PC` bounds & Lipschitz, `pcPiP`/`pcPiM` b
 `Fcas_model - (-1) = O(h²)`, `defect1_model = O(h³)`, `defect0_model = h² A₂ + O(h³)` with
 `|A₂| ≤ C_A2_rho (|ζ² - 4 μ₀| + |ζ|)`) for clean consumption by `pc_lattice_defect`. -/
 theorem pc_model_uniform {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) :
     ∃ (δ2 εc Cmu2 Bg0 gm Lg Bp δp Ccas_m δcas Cdef1_m δdef1 Cdef0_rem δdef0 C_A2_rho : ℝ)
       (mu2 : Par → ℝ → ℝ),
-      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ 0 < εc ∧ εc ≤ D.ε / 2 ∧ 0 ≤ Cmu2 ∧ 0 ≤ Bg0 ∧ 0 < gm ∧ 0 ≤ Lg ∧
+      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧ 0 < εc ∧ εc ≤ D.ε / 2 ∧ 0 ≤ Cmu2 ∧ 0 ≤ Bg0 ∧ 0 < gm ∧ 0 ≤ Lg ∧
       0 < δp ∧ 0 < δcas ∧ 0 < δdef1 ∧ 0 < δdef0 ∧ 0 ≤ C_A2_rho ∧
       (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧
       ContinuousOn (fun p : Par × ℝ => mu2 p.1 p.2) (K ×ˢ Icc (-δ2) δ2) ∧
@@ -429,20 +429,20 @@ theorem pc_model_uniform {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
          |defectRow (ppM μ) (qqM μ α) (fun u _ => g0PC μ α u) (fun _ _ => 0)
            (pcPiP (D.zeta μ α) (μhM μ α)) (pcPiM (D.zeta μ α) (μhM μ α)) x h 0| ≤
            C_A2_rho * (|D.zeta μ α x ^ 2 - 4 * D.mu0 μ α| + |D.zeta μ α x|) * h ^ 2 + Cdef0_rem * |h| ^ 3)) := by
+  have hdp : 0 < D.dp := lt_of_lt_of_le D.hdm D.hdmp
+  have hCmu0 : 0 < D.Cmu0 := lt_of_lt_of_le D.hcmu0 D.hCmu0
   rcases K.eq_empty_or_nonempty with rfl | hKne
-  · exact ⟨D.δ0, D.ε / 2, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, fun _ _ => 0,
-      D.hδ0, le_rfl, half_pos D.hε, le_rfl, le_rfl, zero_le_one, one_pos, le_rfl, one_pos, one_pos, one_pos, one_pos, le_rfl,
+  · exact ⟨min D.δ0 (1 / (4 * D.Cmu0 * D.dp ^ 2)), D.ε / 2, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, fun _ _ => 0,
+      lt_min D.hδ0 (by positivity), min_le_left _ _, min_le_right _ _, half_pos D.hε, le_rfl, le_rfl, zero_le_one, one_pos, le_rfl, one_pos, one_pos, one_pos, one_pos, le_rfl,
       fun _ h => h.elim, by simp, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim,
       fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim⟩
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
   obtain ⟨δ1, Rz, Cmu1, Cmu2, CB1, mu2, B1hat,
       hδ1, hδ1_le, hRz_eq, hRz, _, _, _, hCmu2, hCB1,
       _, hmu2_bd, hB1_bd, hmu2_cont, _, hcancel⟩ :=
     exists_pc_mu2_B1hat F hK hH hEK hη uc huc_spec D
-  have hdp : 0 < D.dp := lt_of_lt_of_le D.hdm D.hdmp
-  have hCmu0 : 0 < D.Cmu0 := lt_of_lt_of_le D.hcmu0 D.hCmu0
   set δ2 : ℝ := min (min δ1 (Rz / (2 * D.cZ))) (1 / (4 * D.Cmu0 * D.dp ^ 2))
   have hδ2 : 0 < δ2 := lt_min (lt_min hδ1 (by have := D.hcZ; positivity)) (by positivity)
   have hδ2_le1 : δ2 ≤ δ1 := (min_le_left _ _).trans (min_le_left _ _)
@@ -450,9 +450,10 @@ theorem pc_model_uniform {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
     have h1 : δ2 ≤ Rz / (2 * D.cZ) := (min_le_left _ _).trans (min_le_right _ _)
     have := D.hcZ; rw [le_div_iff₀ (by positivity)] at h1; linarith
   have hδ2_le0 : δ2 ≤ D.δ0 := hδ2_le1.trans hδ1_le
+  have hδ2_μ : δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) := min_le_right _ _
   set Cmu2' : ℝ := D.Cmu0 * δ2
   have hCmu2'_dp : Cmu2' * (2 * D.dp) ^ 2 ≤ 1 := by
-    have h1 : δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) := min_le_right _ _
+    have h1 := hδ2_μ
     rw [le_div_iff₀ (by positivity)] at h1; dsimp only [Cmu2']; linarith
   have hmu0_bd2 : ∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |D.mu0 μ α| ≤ Cmu2' := by
     intro μ hμ α hα
@@ -577,12 +578,12 @@ theorem pc_model_uniform {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
       fun _ _ _ _ => rfl
   have hG2_Je : JetFam KP2 I2e 3 (fun p x => F.G 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI2e_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).1.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).1.2 j (by omega)⟩ hmem_e
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.1.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.1.2 j (by omega)⟩ hmem_e
   have hB2_Je : JetFam KP2 I2e 3 (fun p x => F.B 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI2e_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).2.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).2.2 j (by omega)⟩ hmem_e
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.2.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.2.2 j (by omega)⟩ hmem_e
   have hQ2_Je : JetFam KP2 I2e 3 (fun p => pcQ2 F uc p.1) := hB2_Je.neg
   have hP2_Je : JetFam KP2 I2e 3 (fun p => pcP2 F uc p.1) := by
     have huc_J : JetFam KP2 I2e 3 (fun p x => uc p.1 + x) :=
@@ -1063,7 +1064,7 @@ theorem pc_model_uniform {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily 
             nlinarith only [h1, abs_nonneg (D.zeta w.1.1 w.1.2 w.2 ^ 2 - 4 * D.mu0 w.1.1 w.1.2),
               abs_nonneg (D.zeta w.1.1 w.1.2 w.2), show 0 ≤ MA2 / Rz by positivity]
   refine ⟨δ2, εc, Cmu2, Bg0, gm, Lg, Bp, δp, Ccas_m, δcas, Cdef1_m, δdef1, Cdef0_rem, δdef0, C_A2_rho, mu2,
-    hδ2, hδ2_le0, hεc, hεc_le, hCmu2, le_max_right _ _, hgm_pos, le_max_right _ _, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
+    hδ2, hδ2_le0, hδ2_μ, hεc, hεc_le, hCmu2, le_max_right _ _, hgm_pos, le_max_right _ _, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
     fun μ hμ α hα => hmu2_bd μ hμ α (hα.trans hδ2_le1), hmu2_cont.mono hsub21,
     fun μ hμ α hα x hx => hg0_bd μ hμ α hα x ⟨by dsimp only [η', εc] at hx ⊢; linarith [hx.1], by dsimp only [η', εc] at hx ⊢; linarith [hx.2]⟩,
     hg0_lip,

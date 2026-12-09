@@ -17,7 +17,7 @@ Source: `charts.tex` `thm:cha-PC`, `lem:cha-PCcoord`, `eq:cha-defect-odd`, `eq:c
   and compactness of `K`.
 * `exists_softEdgeCore_of_coordC6`: **Phase III soft-half headline theorem at `m = 1` (`q = 2`)** —
   assembles `SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1)` from `IsCompact K`, `HypOn F K`,
-  `EK F K 1 8`, `huc_spec`, and the named Phase-II coordinate premise `SoftPCCoordC6 F K η uc`
+  `EK F K 1 r`, `huc_spec`, and the named Phase-II coordinate premise `SoftPCCoordC6 F K η uc`
   (`Charts/PCForcing.lean`), with no chart premise.
 -/
 
@@ -109,16 +109,25 @@ lemma exists_soft_geom {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Pa
 set_option maxHeartbeats 600000 in
 /-- **Phase III soft-half headline theorem at `m = 1` (`q = 2`)** (`thm:cha-PC`, `lem:cha-PCcoord`,
 `eq:cha-defect-odd`, `prop:tha-W2`): constructs `SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1)` with no
-chart premise beyond `IsCompact K`, `HypOn F K`, `EK F K 1 8`, `huc_spec`, and the named Phase-II
-coordinate upgrade `SoftPCCoordC6 F K η uc` (`Charts/PCForcing.lean`). -/
+chart premise beyond `IsCompact K`, `HypOn F K`, `EK F K 1 r`, `huc_spec`, and the named Phase-II
+coordinate upgrade `SoftPCCoordC6 F K η uc` (`Charts/PCForcing.lean`).  It also exports the data
+`softRowReg_of_core` consumes: the coordinate data `D`, `mu2`, `δ2`, `Cmu2` with `δ2 ≤ D.δ0`,
+`δ2 ≤ 1 / (4 D.Cmu0 D.dp²)`, the `mu2` bound, `C.δ0 ≤ δ2`, and the explicit `softChain` equation of `C.chain`. -/
 theorem exists_softEdgeCore_of_coordC6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (hPC : SoftPCCoordC6 F K η uc) :
-    ∃ C : SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1), C.η = η ∧ C.uc = uc := by
+    ∃ C : SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1), C.η = η ∧ C.uc = uc ∧
+      ∃ (D : SoftPCCoordC6Data F K η uc) (mu2 : Par → ℝ → ℝ) (δ2 Cmu2 : ℝ),
+        0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧
+        (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧ C.δ0 ≤ δ2 ∧
+        ∃ Yf g0W : Par → ℝ → ℝ → ℝ, ∀ μ X N, C.chain μ X N =
+          softChain F (uc μ) η (Yf μ X) (g0W μ X) (D.zeta μ (F.bandHi μ - X))
+            (fun r => if r = 0 then D.mu0 μ (F.bandHi μ - X) else if r = 1 then mu2 μ (F.bandHi μ - X) else 0)
+            (pcG0 (pcP0 F uc μ) (D.zeta μ (F.bandHi μ - X)) (D.mu0 μ (F.bandHi μ - X))) μ X N := by
   obtain ⟨D⟩ := hPC
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR4 : PrincipalReg F K 4 := principalReg_mono hR6 (by norm_num)
   have hR3 : PrincipalReg F K 3 := principalReg_mono hR4 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR3 (by norm_num)
@@ -131,7 +140,7 @@ theorem exists_softEdgeCore_of_coordC6 {Par : Type*} [TopologicalSpace Par] (F :
   -- Step 1: Left-forbidden geometry and PC lattice defect
   obtain ⟨δg, hδg, hgeom0⟩ := exists_soft_geom F hK hH hR2 hη uc huc_spec huc_in
   obtain ⟨δ2, Cmu2, cmPC, KDPC, KAPC, gm, Lg, N1_PC, mu2,
-      hδ2, hδ2_le0, hCmu2, hcmPC, hKDPC, hKAPC, hgm, hLg,
+      hδ2, hδ2_le0, hδ2_μ, hCmu2, hcmPC, hKDPC, hKAPC, hgm, hLg,
       hmu2_bd, hmu2_cont, hg0PC_lb, hg0PC_lip, hg0PC_contA, hPC_def⟩ :=
     pc_lattice_defect F hK hH hEK hη uc huc_spec D
   set δ := min δ2 δg
@@ -518,9 +527,11 @@ theorem exists_softEdgeCore_of_coordC6 {Par : Type*} [TopologicalSpace Par] (F :
             exact (hpc k (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)).trans (le_max_right _ _)
         B_bd := fun _ _ _ _ _ _ _ _ _ _ => by simp [softChain, KB, hKBW] }
   -- Step 6: Invoke `exists_softEdgeCore` (`Charts/SoftEdgeChainCore.lean`)
-  obtain ⟨C, _, hCη, hCuc, _, _, _, _, _⟩ := exists_softEdgeCore hcoord hlead huc_lb huc_ub
+  obtain ⟨C, hCδ, hCη, hCuc, _, _, _, _, hCchain⟩ := exists_softEdgeCore hcoord hlead huc_lb huc_ub
     ⟨cm, KD, KA, KB, N1, lt_min hcmW hcmPC, le_trans hKDW (le_max_left _ _), le_trans hKAW (le_max_left _ _), hKBW, hdef⟩
-  exact ⟨C, hCη, hCuc⟩
+  refine ⟨C, hCη, hCuc, D, mu2, δ2, Cmu2, hδ2, hδ2_le0, hδ2_μ, hmu2_bd, hCδ.trans_le hδ_le2, Y, g0W, ?_⟩
+  intro μ X N
+  exact hCchain μ X N
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.exists_softEdgeCore_of_coordC6' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

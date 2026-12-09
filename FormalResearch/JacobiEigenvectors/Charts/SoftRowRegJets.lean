@@ -8,7 +8,7 @@ public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCModel
 
 Source: `charts.tex` `thm:cha-PC`, `lem:cha-PCcoord`; `thmB.tex` *Local residual*.
 
-`soft_thick_data` extracts, from `SoftPCCoordC6Data` and `EK F K 1 8` alone (no `mu2`), the uniform smoothness bounds
+`soft_thick_data` extracts, from `SoftPCCoordC6Data` and `EK F K 1 r` alone (no `mu2`), the uniform smoothness bounds
 (`BSB`) of `ζ`, `g₀ = pcG0`, `P₀`, `P₂`, `Q₂` on the collar `[-2η - ε₁/2, 2η + ε₁/2]`, together with
 pointwise `C⁴`/`C³` regularity and `V̄₀ > 0` there.  It is the `mu2`-free part of the proof of `pc_model_uniform`
 (`Charts/SoftEdgePCModel.lean`); the row-regularity analysis (`Charts/SoftRowRegModel.lean`) is generic in `μ₂`.
@@ -28,7 +28,7 @@ open FormalResearch.JacobiEigenvectors.TheoremA
 set_option maxHeartbeats 600000 in
 /-- **Thick-collar smoothness data of the PC model** (module docstring). -/
 theorem soft_thick_data {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) {δ2 : ℝ} (hδ2 : 0 < δ2) (hδ2_le0 : δ2 ≤ D.δ0)
@@ -48,7 +48,7 @@ theorem soft_thick_data {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
         0 < pcV0bar (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
   · exact ⟨D.ε, 1, D.hε, le_rfl, zero_le_one, fun _ h => h.elim⟩
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
   have hdp : 0 < D.dp := lt_of_lt_of_le D.hdm D.hdmp
@@ -137,12 +137,12 @@ theorem soft_thick_data {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
       fun _ _ _ _ => rfl
   have hG2_Je : JetFam KP2 I2e 3 (fun p x => F.G 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI2e_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).1.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).1.2 j (by omega)⟩ hmem_e
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.1.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.1.2 j (by omega)⟩ hmem_e
   have hB2_Je : JetFam KP2 I2e 3 (fun p x => F.B 2 p.1 (uc p.1 + x)) :=
     JetFam.shift_uc F.L_pos hI2e_lt 3 huc_cont
-      ⟨fun μ hμ => ((hEK.reg 1 (by omega)).2.1 μ hμ).of_le (by norm_num),
-       fun j hj => (hEK.reg 1 (by omega)).2.2 j (by omega)⟩ hmem_e
+      ⟨fun μ hμ => ((EK.one_reg hEK).2.2.1 μ hμ).of_le (by norm_num),
+       fun j hj => (EK.one_reg hEK).2.2.2 j (by omega)⟩ hmem_e
   have hQ2_Je : JetFam KP2 I2e 3 (fun p => pcQ2 F uc p.1) := hB2_Je.neg
   have hP2_Je : JetFam KP2 I2e 3 (fun p => pcP2 F uc p.1) := by
     have huc_J : JetFam KP2 I2e 3 (fun p x => uc p.1 + x) :=

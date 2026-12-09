@@ -9,7 +9,7 @@ public import FormalResearch.JacobiEigenvectors.Charts.SoftEdgePCModel
 Source: `charts.tex` `thm:cha-PC`, `eq:cha-defect-odd`; `app_engine.tex` (`app:cha-PC`).
 
 * `pc_lattice_defect`: combines `pc_model_uniform` and `pcPP_taylor2_err` (`Charts/SoftEdgePCModel.lean`)
-  with the `O(h⁴)` diagonal remainder from `EK F K 1 8` to discharge all five `softChain` defect fields
+  with the `O(h⁴)` diagonal remainder from `EK F K 1 r` to discharge all five `softChain` defect fields
   (`cas_lb`, `defect0`, `defect1`, `A_bd`, `B_bd`) on patches 2--3 (`j₁ .. N_R`) with `ρ = ρ̃ = softRho`.
 -/
 
@@ -25,17 +25,17 @@ open FormalResearch.JacobiEigenvectors.Engine
 open FormalResearch.JacobiEigenvectors.TheoremA
 
 /-- **PC lattice defect on patches 2--3** (`thm:cha-PC`, `eq:cha-defect-odd`):
-restores the `O(h⁴)` lattice remainders of `pcPP` and `weberQQ` from `EK F K 1 8` on top of
+restores the `O(h⁴)` lattice remainders of `pcPP` and `weberQQ` from `EK F K 1 r` on top of
 `pc_model_uniform` (`Charts/SoftEdgePCModel.lean`), discharging all five `softChain` defect fields
 (`cas_lb`, `defect0`, `defect1`, `A_bd`, `B_bd`) on patches 2--3 together with the `SoftLeadCorrInputs`
 bounds for `g0PC`. -/
 theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
-    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 8)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) {r : ℕ} (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (D : SoftPCCoordC6Data F K η uc) :
     ∃ (δ2 Cmu2 cmPC KDPC KAPC gm Lg : ℝ) (N1 : ℕ) (mu2 : Par → ℝ → ℝ),
-      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ 0 ≤ Cmu2 ∧ 0 < cmPC ∧ 0 ≤ KDPC ∧ 0 ≤ KAPC ∧ 0 < gm ∧ 0 ≤ Lg ∧
+      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧ 0 ≤ Cmu2 ∧ 0 < cmPC ∧ 0 ≤ KDPC ∧ 0 ≤ KAPC ∧ 0 < gm ∧ 0 ≤ Lg ∧
       (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧
       ContinuousOn (fun p : Par × ℝ => mu2 p.1 p.2) (K ×ˢ Icc (-δ2) δ2) ∧
       (let g0PC := fun μ α x => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x
@@ -60,11 +60,11 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
              (pcPiP (fun u => D.zeta μ α (u - uc μ)) μh) (pcPiM (fun u => D.zeta μ α (u - uc μ)) μh)
              (uNode h k) h 1| ≤ KDPC * h ^ 2 * softRho (D.zeta μ α) (uc μ) (μh h) h j1 k) ∧
          (∀ k ∈ Finset.Icc j1 nr, |g0PC μ α (uNode h k - uc μ)| ≤ KAPC))) := by
-  have hR6 : PrincipalReg F K 6 := principalReg_mono (hEK.reg 0 (by omega)) (by norm_num)
+  have hR6 : PrincipalReg F K 6 := principalReg_mono (EK.one_reg hEK).1 (by norm_num)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR6 (by norm_num)
   have huc_cont : ContinuousOn uc K := continuousOn_uc_of_hyp F hH hR2 uc huc_spec
   obtain ⟨δ2, εc, Cmu2, Bg0, gm, Lg, Bp, δp, Ccas_m, δcas, Cdef1_m, δdef1, Cdef0_rem, δdef0, C_A2_rho, mu2,
-      hδ2, hδ2_le0, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
+      hδ2, hδ2_le0, hδ2_μ, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
       hmu2_bd, hmu2_cont, hg0_bd, hg0_lip, hg0_contA, hPi_bd, hcas_m_bd, hdef1_m_bd, hdef0_m_bd⟩ :=
     pc_model_uniform F hK hH hEK hη uc huc_spec D
   obtain ⟨CP, h0P, hCP0, hh0P, hPP_err⟩ := pcPP_taylor2_err F hK hH hEK hη D.hε uc huc_cont D.uc_eps
@@ -86,7 +86,7 @@ theorem pc_lattice_defect {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily
   set g0PC : Par → ℝ → ℝ → ℝ := fun μ α x => pcG0 (pcP0 F uc μ) (D.zeta μ α) (D.mu0 μ α) x
   set muS_f : ℕ → Par → ℝ → ℝ := fun r μ α => if r = 0 then D.mu0 μ α else if r = 1 then mu2 μ α else 0
   refine ⟨δ2, Cmu2, 1 / 2, KDPC, Bg0, gm, Lg, N1, mu2,
-    hδ2, hδ2_le0, hCmu2, by norm_num, by positivity, hBg0_nn, hgm_pos, hLg_nn,
+    hδ2, hδ2_le0, hδ2_μ, hCmu2, by norm_num, by positivity, hBg0_nn, hgm_pos, hLg_nn,
     hmu2_bd, hmu2_cont,
     fun μ hμ α hα x hx => (hg0_bd μ hμ α (abs_le.mp hα) x ⟨by linarith [(abs_le.mp hx).1, hεc], by linarith [(abs_le.mp hx).2, hεc]⟩).1,
     hg0_lip, hg0_contA, ?_⟩
