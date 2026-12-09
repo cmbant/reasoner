@@ -263,7 +263,7 @@ public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftPow5
 public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftMu0Reg
 public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftPhaseDischarge
 public import FormalResearch.JacobiEigenvectors.Assembly.M2Eigenvalues
-public import FormalResearch.JacobiEigenvectors.Assembly.M2EigenLoc
+public import FormalResearch.JacobiEigenvectors.Assembly.M2Final
 public import FormalResearch.JacobiEigenvectors.Assembly.M2EigDensity
 public import FormalResearch.JacobiEigenvectors.Assembly.M2SpinWitness
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkActionBdd
