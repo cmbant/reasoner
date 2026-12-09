@@ -18,8 +18,8 @@ satisfied by the concrete spin-chain family `spinFamily` on `K = univ : Set Unit
   for both `Fz` and `negFamily Fz` (constant `1` in `t`).
 * `spinFamily_corEigen_parts_uncond`: unconditional `CorEigenInverse`, `CorEigenGap1`,
   `CorEigenGapM`, and `CorEigenCount` on `spinFamily` (for every `M : ℕ`).
-* `spinFamily_thmAi_one_of_soft` / `spinFamily_corEigen_of_soft`: `ThmAi spinFamily univ 1` and
-  `CorEigen spinFamily univ M` modulo `SoftPhaseRegM1 spinFamily univ` alone.
+* `spinFamily_thmAi_one` / `spinFamily_corEigen`: unconditional `thm:A` (i) at `M = 1` and
+  full `cor:eigen` (a)–(d) on `spinFamily` (zero premises!).
 -/
 
 @[expose] public section
@@ -137,17 +137,18 @@ theorem spinFamily_corEigen_parts_uncond (M : ℕ) :
     corEigenGapM_m2 spinFamily univ M,
     corEigenCount_m2 spinFamily univ⟩
 
-/-- `thm:A` (i) at `M = 1` on `spinFamily` (existential conclusion instantiated on `isCompact_univ`,
-`spin_hypOn`, `spinFamily_DM1`, `spinFamily_bulkActionBddM1`), modulo `SoftPhaseRegM1 spinFamily univ` alone. -/
-theorem spinFamily_thmAi_one_of_soft (hSoft : SoftPhaseRegM1 spinFamily (univ : Set Unit)) :
+/-- Unconditional `thm:A` (i) at `M = 1` on `spinFamily` (zero premises: instantiated on
+`isCompact_univ`, `spin_hypOn`, `spinFamily_DM1`, `spinFamily_bulkActionBddM1`, and
+`softPhaseRegM1_of_dm1`). -/
+theorem spinFamily_thmAi_one :
     ∃ (δ Cn C hM : ℝ) (S : ℕ → Unit → ℝ → ℝ), 0 < δ ∧ SmoothExt spinFamily univ 1 S δ Cn ∧
       ActionFormula spinFamily univ S ∧ EigenRule spinFamily univ 1 S hM C :=
-  thmAi_m2_one spinFamily_bulkActionBddM1 hSoft isCompact_univ spin_hypOn spinFamily_DM1
+  thmAi_m2_one spinFamily_bulkActionBddM1 isCompact_univ spin_hypOn spinFamily_DM1
 
-/-- Full `cor:eigen` (a)–(d) on `spinFamily` for every `M : ℕ`, modulo `SoftPhaseRegM1 spinFamily univ` alone. -/
-theorem spinFamily_corEigen_of_soft (M : ℕ) (hSoft : SoftPhaseRegM1 spinFamily (univ : Set Unit)) :
+/-- Unconditional full `cor:eigen` (a)–(d) on `spinFamily` for every `M : ℕ` (zero premises). -/
+theorem spinFamily_corEigen (M : ℕ) :
     CorEigen spinFamily (univ : Set Unit) M :=
-  corEigen_m2 M spinFamily_bulkActionBddM1 hSoft
+  corEigen_m2 M spinFamily_bulkActionBddM1
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spinFamily_bulkActionBddM1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -157,13 +158,13 @@ theorem spinFamily_corEigen_of_soft (M : ℕ) (hSoft : SoftPhaseRegM1 spinFamily
 #guard_msgs (whitespace := lax) in
 #print axioms spinFamily_corEigen_parts_uncond
 
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spinFamily_thmAi_one_of_soft' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spinFamily_thmAi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms spinFamily_thmAi_one_of_soft
+#print axioms spinFamily_thmAi_one
 
-/-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spinFamily_corEigen_of_soft' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.spinFamily_corEigen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms spinFamily_corEigen_of_soft
+#print axioms spinFamily_corEigen
 
 end FormalResearch.JacobiEigenvectors.TheoremA
 

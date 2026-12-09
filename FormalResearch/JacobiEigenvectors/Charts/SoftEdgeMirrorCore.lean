@@ -1079,23 +1079,20 @@ theorem softMirrorCorr_of_explicit_chain {Par : Type*} [TopologicalSpace Par]
   simpa only [neg_neg] using
     pcG0_mirror Fz uc p (D.zeta p (Fz.bandHi p - X)) (D.mu0 p (Fz.bandHi p - X)) (-(uNode (Fz.step N) n - uc p))
 
-/-- **Mirror-equivariant soft-edge core pair constructor at `m = 1`, `q = 2`**:
-from `IsCompact K`, `HypOn F K`, `EK F K 1 r`, and `η > 0` with `uc` well inside `(2η, L - 2η)`,
-constructs a `SoftPCCoordC6Data` `D`, the shared shift coefficient `mu2` with window `δ2` and bound
-`Cmu2`, and a mirror pair `(CL, CR)` of `SoftEdgeCore`s with `CL.Mirror CR`, `CL.FamilyInputs`,
-`CL.δ0 ≤ δ2`, `CR.δ0 ≤ δ2`, and explicit `softChain` equalities for both `CL` and `CR`. -/
-theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
+/-- Mirror pair of soft-edge cores built from a supplied `SoftPCCoordC6Data`, additionally
+exporting `CL.muS 0 = D.mu0`. -/
+theorem exists_softEdgeCore_mirror_pair_of_coordC6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
     {K : Set Par} {r : ℕ} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 r)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
-    (hucη : ∀ μ ∈ K, 0 < uc μ - 2 * η ∧ uc μ + 2 * η < F.L) :
-    ∃ (D : SoftPCCoordC6Data F K η uc) (mu2 : Par → ℝ → ℝ) (δ2 Cmu2 : ℝ)
+    (D : SoftPCCoordC6Data F K η uc) :
+    ∃ (mu2 : Par → ℝ → ℝ) (δ2 Cmu2 : ℝ)
       (CL : SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1))
       (CR : SoftEdgeCore (mirrorFamily F) K 1 2 pcU pcV (fun _ => 1)),
       0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧
       (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧
       CL.δ0 ≤ δ2 ∧ CR.δ0 ≤ δ2 ∧
-      CL.Mirror CR ∧ CL.FamilyInputs ∧ CL.η = η ∧ CL.uc = uc ∧ CL.zeta = D.zeta ∧
+      CL.Mirror CR ∧ CL.FamilyInputs ∧ CL.η = η ∧ CL.uc = uc ∧ CL.zeta = D.zeta ∧ CL.muS 0 = D.mu0 ∧
       CR.η = η ∧ CR.uc = (fun μ => F.L - uc μ) ∧ CR.zeta = (D.mirror hη).zeta ∧
       (∀ μ X N, CL.chain μ X N =
         softChain F (uc μ) η (softWeberYExt F uc η 1 μ X) (softG0W F uc η 1 μ X)
@@ -1115,7 +1112,6 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
   have hr : 18 ≤ r := by have := hEK.budget; unfold regBudget at this; omega
   have hR11 : PrincipalReg F K 11 := principalReg_mono (hEK.reg 0 (by omega)) (by omega)
   have hR2 : PrincipalReg F K 2 := principalReg_mono hR11 (by norm_num)
-  obtain ⟨D⟩ := softPCCoordC6_of_reg F hK hH hR11 hη uc huc_spec hucη
   obtain ⟨δ2, εc, Cmu2, Bg0, gm, Lg, Bp, δp, Ccas_m, δcas, Cdef1_m, δdef1, Cdef0_rem, δdef0, C_A2_rho, mu2,
       hδ2, hδ2_le0, hδ2_μ, hεc, hεc_le, hCmu2, hBg0_nn, hgm_pos, hLg_nn, hδp, hδcas, hδdef1, hδdef0, hC_A2_nn,
       hmu2_bd, hmu2_cont, hg0_bd, hg0_lip, hg0_contA, hPi_bd, hcas_m_bd, hdef1_m_bd, hdef0_m_bd⟩ :=
@@ -1163,8 +1159,45 @@ theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F 
           have : CL.uc = uc := hCL0_uc
           rwa [← ‹CL.η = η›, ← ‹CL.uc = uc›]
         exact hgeom_far μ hμ δ0' h0 hle X hX u hu hfar')
-  exact ⟨D, mu2, δ2, Cmu2, CL, CR, hδ2, hδ2_le0, hδ2_μ, hmu2_bd, hδ_le_δ2, hδ_le_δ2,
-    hM, hL, hCL0_η, hCL0_uc, hCL0_ζ, hCR0_η, hCR0_uc, hCR0_ζ, hCL0_chain, hCR0_chain⟩
+  have hCL_muS0 : CL.muS 0 = D.mu0 := by
+    funext μ α; change CL0.muS 0 μ α = D.mu0 μ α; rw [hCL0_muS]; rfl
+  exact ⟨mu2, δ2, Cmu2, CL, CR, hδ2, hδ2_le0, hδ2_μ, hmu2_bd, hδ_le_δ2, hδ_le_δ2,
+    hM, hL, hCL0_η, hCL0_uc, hCL0_ζ, hCL_muS0, hCR0_η, hCR0_uc, hCR0_ζ, hCL0_chain, hCR0_chain⟩
+
+theorem exists_softEdgeCore_mirror_pair {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
+    {K : Set Par} {r : ℕ} (hK : IsCompact K) (hH : HypOn F K) (hEK : EK F K 1 r)
+    {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
+    (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
+    (hucη : ∀ μ ∈ K, 0 < uc μ - 2 * η ∧ uc μ + 2 * η < F.L) :
+    ∃ (D : SoftPCCoordC6Data F K η uc) (mu2 : Par → ℝ → ℝ) (δ2 Cmu2 : ℝ)
+      (CL : SoftEdgeCore F K 1 2 pcU pcV (fun _ => 1))
+      (CR : SoftEdgeCore (mirrorFamily F) K 1 2 pcU pcV (fun _ => 1)),
+      0 < δ2 ∧ δ2 ≤ D.δ0 ∧ δ2 ≤ 1 / (4 * D.Cmu0 * D.dp ^ 2) ∧
+      (∀ μ ∈ K, ∀ α, |α| ≤ δ2 → |mu2 μ α| ≤ Cmu2) ∧
+      CL.δ0 ≤ δ2 ∧ CR.δ0 ≤ δ2 ∧
+      CL.Mirror CR ∧ CL.FamilyInputs ∧ CL.η = η ∧ CL.uc = uc ∧ CL.zeta = D.zeta ∧
+      CR.η = η ∧ CR.uc = (fun μ => F.L - uc μ) ∧ CR.zeta = (D.mirror hη).zeta ∧
+      (∀ μ X N, CL.chain μ X N =
+        softChain F (uc μ) η (softWeberYExt F uc η 1 μ X) (softG0W F uc η 1 μ X)
+          (D.zeta μ (F.bandHi μ - X))
+          (fun j => if j = 0 then D.mu0 μ (F.bandHi μ - X) else if j = 1 then mu2 μ (F.bandHi μ - X) else 0)
+          (pcG0 (pcP0 F uc μ) (D.zeta μ (F.bandHi μ - X)) (D.mu0 μ (F.bandHi μ - X))) μ X N) ∧
+      (∀ μ X N, CR.chain μ X N =
+        softChain (mirrorFamily F) (F.L - uc μ) η
+          (softWeberYExt (mirrorFamily F) (fun q => F.L - uc q) η 1 μ X)
+          (softG0W (mirrorFamily F) (fun q => F.L - uc q) η 1 μ X)
+          ((D.mirror hη).zeta μ ((mirrorFamily F).bandHi μ - X))
+          (fun j => if j = 0 then (D.mirror hη).mu0 μ ((mirrorFamily F).bandHi μ - X)
+            else if j = 1 then mu2 μ ((mirrorFamily F).bandHi μ - X) else 0)
+          (pcG0 (pcP0 (mirrorFamily F) (fun q => F.L - uc q) μ)
+            ((D.mirror hη).zeta μ ((mirrorFamily F).bandHi μ - X))
+            ((D.mirror hη).mu0 μ ((mirrorFamily F).bandHi μ - X))) μ X N) := by
+  have hr : 18 ≤ r := by have := hEK.budget; unfold regBudget at this; omega
+  have hR11 : PrincipalReg F K 11 := principalReg_mono (hEK.reg 0 (by omega)) (by omega)
+  obtain ⟨D⟩ := softPCCoordC6_of_reg F hK hH hR11 hη uc huc_spec hucη
+  obtain ⟨mu2, δ2, Cmu2, CL, CR, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, -, h12, h13, h14, h15, h16⟩ :=
+    exists_softEdgeCore_mirror_pair_of_coordC6 F hK hH hEK hη uc huc_spec D
+  exact ⟨D, mu2, δ2, Cmu2, CL, CR, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.softMirrorCorr_of_explicit_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

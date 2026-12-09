@@ -87,8 +87,14 @@ structure SoftPCInnerC6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
   ht'_lb : ∀ μ ∈ K, ∀ x ∈ Icc (-r_u) r_u, c_t ≤ derivWithin (t μ) (Icc (-r_u) r_u) x
   ht_sq : ∀ μ ∈ K, ∀ x ∈ Icc (-r_u) r_u, F.bandHi μ - fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ + x) = t μ x ^ 2
   hx_J : JointC K (-R) R 9 x_of_t
+  hx_zero : ∀ μ ∈ K, x_of_t μ 0 = 0
   hx_inv : ∀ μ ∈ K, ∀ τ ∈ Icc (-R) R, x_of_t μ τ ∈ Ioo (-r_u) r_u ∧ t μ (x_of_t μ τ) = τ
   hx'_pos : ∀ μ ∈ K, ∀ τ ∈ Icc (-R) R, 0 < derivWithin (x_of_t μ) (Icc (-R) R) τ
+  hμ0_formula : ∀ μ ∈ K, ∀ α ∈ Icc (-δ0) δ0,
+    μ₀_loc μ α = -(α / 2) * wtObs 3 R 8
+      (fun τ => -(derivWithin (x_of_t μ) (Icc (-R) R) τ *
+        (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ)) ^ (-(1 / 4 : ℝ)) *
+        pcA ((τ ^ 2 - α) / Real.sqrt (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ))))) α
   hμ0_zero : ∀ μ ∈ K, μ₀_loc μ 0 = 0
   hμ0_cd : ∀ μ ∈ K, ContDiffOn ℝ 1 (μ₀_loc μ) (Icc (-α1) α1)
   hμ0_slope_lo : ∀ μ ∈ K, ∀ α ∈ Icc (-α1) α1, cmu0 ≤ derivWithin (μ₀_loc μ) (Icc (-α1) α1) α
@@ -136,6 +142,36 @@ structure SoftPCInnerC6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily P
         (2 * Real.sqrt (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ)))) *
         derivWithin (x_of_t μ) (Icc (-R1) R1) τ
 
+private lemma wtObs_congr_on {lam R : ℝ} {q : ℕ} {f g : ℝ → ℝ} {α : ℝ}
+    (hR : 0 < R) (hα : α ≤ R ^ 2 / 4) (heq : EqOn f g (Icc (-R) R)) :
+    wtObs lam R q f α = wtObs lam R q g α := by
+  have h0 : (0 : ℝ) ∈ Icc (-R) R := ⟨by linarith, hR.le⟩
+  unfold wtObs
+  congr 1
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    rw [iteratedDerivWithin_congr heq h0]
+  · unfold wtObsR
+    split_ifs with hαp
+    · unfold wtMean
+      congr 1
+      refine intervalIntegral.integral_congr fun θ _ => ?_
+      have hy : Real.sqrt α * Real.cos θ ∈ Icc (-R) R := by
+        have hsq : Real.sqrt α ≤ R / 2 := by
+          rw [← Real.sqrt_sq (by positivity : 0 ≤ R / 2)]
+          exact Real.sqrt_le_sqrt (by nlinarith)
+        have hc := Real.abs_cos_le_one θ
+        have habs : |Real.sqrt α * Real.cos θ| ≤ R := by
+          rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+          nlinarith [Real.sqrt_nonneg α, hR]
+        exact abs_le.mp habs
+      congr 1
+      unfold taylorRemAtZero taylorPolyAtZero
+      rw [heq hy]
+      congr 1
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [iteratedDerivWithin_congr heq h0]
+    · rfl
+
 /-- Constructs the `C^6` `SoftPCInnerC6` package from `HypOn F K` and `PrincipalReg F K 11`. -/
 lemma build_soft_pc_inner_C6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
     {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hR : PrincipalReg F K 11)
@@ -152,8 +188,8 @@ lemma build_soft_pc_inner_C6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFam
   -- Step 1: `C^9`/`C^8` Morse coordinate `t`, inverse `x_of_t`, and smooth factor `Kf, Kα`
   obtain ⟨r_u, R, δ_K, k_lo, c_t, e_lo, t, x_of_t, Kf, Kα,
       hr_u_pos, hr_u_le, hR_pos, hδ_K_pos, hk_lo_pos, hc_t_pos, he_lo_pos,
-      hE0_lb, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, _, hx_inv, hx'_pos,
-      hKf_J, hKα_J, hKf_lb, hKf_dα, hKf0_dα, hdisp_t⟩ :=
+      hE0_lb, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, hx_zero, hx_inv, hx'_pos,
+      hKf_J, hKα_J, hKf_lb, hKf_dα, hKf0_dα, hdisp_t, hKf_eq⟩ :=
     exists_morse_pc_data_C8 F hK hH hR hη uc huc_spec hucη
   -- Step 2: Uniform `C^8` bounds on `Kf, Kα` and `C^6` Moser coordinate `ζ_t, μ₀_loc`
   obtain ⟨MK, hMK_nn, hKf_bd⟩ := hKf_J.exists_uniform_bound (hK.prod isCompact_Icc) (by linarith)
@@ -171,7 +207,7 @@ lemma build_soft_pc_inner_C6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFam
   obtain ⟨R1, α1, c_lo, C_ζ, C_Z_m, C_μ, C_μ', μ₀_loc, ζ_t,
       hR1_pos, hR1_le, hα1_pos, hα1_le, h8α1, hc_lo_pos, _, hC_Z_pos, _, _,
       hμ0_zero, hμ0_cd, _, hμ0_slope_lo, hμ0_bd, hμ0_cont,
-      hζt_J, hζt_slope_lo, _, hζt_alpha, hζt_moser, hζt_sign, hζt_turn⟩ :=
+      hζt_J, hζt_slope_lo, _, hζt_alpha, hζt_moser, hζt_sign, hζt_turn, hμ0_eq⟩ :=
     exists_moser_pc_coord_JointC hK hR_pos hα0_pos hk_lo_pos hMK_nn hMKα_nn h4α0 (n := 6) (by omega)
       (fun μ hμ α hα τ hτ => hKf_lb μ hμ α (hsubα0 hα) τ hτ)
       hKf_J0
@@ -484,7 +520,15 @@ lemma build_soft_pc_inner_C6 {Par : Type*} [TopologicalSpace Par] (F : SymbolFam
     hδ0_pos, hδ0_e, hδ0_α1, hδ0_gap, hδ0_ct, hδ0_z, hδ0_small, hδ0_4m,
     hx_in_pos, hx_in_ru, hx_in_η, hz_lo_pos, hm_hi_nn, he_lo_pos, hc_t_pos, hc_in_pos,
     hcZ_pos := hC_Z_pos, hcmu0_pos, hCmu0_ge, hγ_gap_pos,
-    hE0_lb, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, hx_inv, hx'_pos,
+    hE0_lb, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, hx_zero, hx_inv, hx'_pos,
+    hμ0_formula := fun μ hμ α hα => by
+      rw [hμ0_eq μ α]
+      have hα_δK : α ∈ Icc (-δ_K) δ_K := hsubα0 (Icc_subset_Icc (by linarith [hδ0_α1, hα1_le]) (hδ0_α1.trans hα1_le) hα)
+      have hαR : α ≤ R ^ 2 / 4 := by
+        have h1 : α ≤ α0 := hα.2.trans (hδ0_α1.trans hα1_le)
+        linarith
+      exact congrArg (fun x => -(α / 2) * x)
+        (wtObs_congr_on hR_pos hαR fun τ hτ => congrArg Neg.neg (hKf_eq μ hμ α hα_δK τ hτ))
     hμ0_zero, hμ0_cd, hμ0_slope_lo,
     hμ0_slope_hi := fun μ hμ α hα => (abs_le.mp (hμ0_bd μ hμ α hα).2).2.trans (le_max_right _ _),
     hμ0_cont, hμ0_in_m, hζt_J, hζt_alpha, hζt_sign, hζt_turn,

@@ -636,16 +636,25 @@ private lemma build_soft_pc_glued_C6 {Par : Type*} [TopologicalSpace Par] (F : S
   }⟩
 
 set_option maxHeartbeats 600000 in
-/-- **WP4 `C^6` discharge of `SoftPCCoordC6`**: from `IsCompact K`, `HypOn F K`, and
-`PrincipalReg F K 11`, produces `SoftPCCoordC6 F K η uc` (`Charts/PCForcing.lean`),
-including `JetFam ... 6` on a thickened collar `[-2η - ε, 2η + ε]` and the exact
-dispersion identity `pcLanger0 (pcP0 F uc μ) (zeta μ α) (mu0 μ α) x = F.bandHi μ - α - F.B 0 μ (uc μ + x)`. -/
-theorem softPCCoordC6_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
+/-- **WP4 `C^6` discharge of `SoftPCCoordC6` with explicit `mu0` formula**: same as
+`softPCCoordC6_of_reg`, additionally exporting the Morse inverse `x_of_t` on `[-R, R]` and the exact
+`wtObs 3 R 8` formula for `D.mu0` on `[-D.δ0, D.δ0]`. -/
+theorem exists_softPCCoordC6_with_mu0 {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
     {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hR : PrincipalReg F K 11)
     {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
     (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
     (hucη : ∀ μ ∈ K, 0 < uc μ - 2 * η ∧ uc μ + 2 * η < F.L) :
-    SoftPCCoordC6 F K η uc := by
+    ∃ (D : SoftPCCoordC6Data F K η uc) (R : ℝ) (x_of_t : Par → ℝ → ℝ),
+      0 < R ∧ (∀ μ ∈ K, x_of_t μ 0 = 0) ∧
+      (∀ μ ∈ K, ∀ τ ∈ Icc (-R) R,
+        uc μ + x_of_t μ τ ∈ Ioo 0 F.L ∧
+        F.bandHi μ - fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ + x_of_t μ τ) = τ ^ 2 ∧
+        0 < derivWithin (x_of_t μ) (Icc (-R) R) τ) ∧
+      (∀ μ ∈ K, ∀ α ∈ Icc (-D.δ0) D.δ0,
+        D.mu0 μ α = -(α / 2) * wtObs 3 R 8
+          (fun τ => -(derivWithin (x_of_t μ) (Icc (-R) R) τ *
+            (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ)) ^ (-(1 / 4 : ℝ)) *
+            pcA ((τ ^ 2 - α) / Real.sqrt (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ))))) α) := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
   · exact ⟨{
       δ0 := 1 / 4, dm := 1, dp := 1, cZ := 1, Cmu := 1, cz1 := 1, cmu0 := 1, Cmu0 := 1, cT := 1, ε := 1,
@@ -656,7 +665,7 @@ theorem softPCCoordC6_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFam
       mu0_bd := by simp, zeta_far := by simp, zeta_far_out := by simp, zeta_sign_out := by simp,
       mu0_zero := by simp, mu0_deriv := by simp, mu0_slope := by simp, mu0_S0 := by simp,
       zeta_T := by simp, zeta_jet := ⟨by simp, fun _ _ => by simp⟩, mu0_cont := by simp, disp := by simp
-    }⟩
+    }, 1, fun _ τ => τ, one_pos, by simp, by simp, by simp⟩
   obtain ⟨gstar, hHg⟩ := hH
   -- Choose thickening `ε > 0` uniformly on compact `K`
   have hR2 : PrincipalReg F K 2 :=
@@ -982,7 +991,35 @@ theorem softPCCoordC6_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFam
                 rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
               rw [h2]
             rw [hsq, hζM, hs_eq, hdi.2.2.2, Real.cos_arccos hdi.2.1.le hdi.2.2.1]
-  }⟩
+  }, S.R, S.x_of_t, S.hR_pos, S.hx_zero, fun μ hμ τ hτ => by
+    have hinv := S.hx_inv μ hμ τ hτ
+    have hru : S.x_of_t μ τ ∈ Icc (-S.r_u) S.r_u := ⟨hinv.1.1.le, hinv.1.2.le⟩
+    have hsq := S.ht_sq μ hμ (S.x_of_t μ τ) hru
+    rw [hinv.2] at hsq
+    have h1 := hucη μ hμ
+    exact ⟨⟨by linarith [h1.1, hinv.1.1, S.hr_u_le], by linarith [h1.2, hinv.1.2, S.hr_u_le]⟩,
+      hsq, S.hx'_pos μ hμ τ hτ⟩,
+    fun μ hμ α hα => by
+      change extC1Linear (-S.δ0) S.δ0 (S.μ₀_loc μ) α = _
+      rw [extC1Linear_eq hα]
+      exact S.hμ0_formula μ hμ α hα⟩
+
+/-- **WP4 `C^6` discharge of `SoftPCCoordC6`**: from `IsCompact K`, `HypOn F K`, and
+`PrincipalReg F K 11`, produces `SoftPCCoordC6 F K η uc` (`Charts/PCForcing.lean`),
+including `JetFam ... 6` on a thickened collar `[-2η - ε, 2η + ε]` and the exact
+dispersion identity `pcLanger0 (pcP0 F uc μ) (zeta μ α) (mu0 μ α) x = F.bandHi μ - α - F.B 0 μ (uc μ + x)`. -/
+theorem softPCCoordC6_of_reg {Par : Type*} [TopologicalSpace Par] (F : SymbolFamily Par)
+    {K : Set Par} (hK : IsCompact K) (hH : HypOn F K) (hR : PrincipalReg F K 11)
+    {η : ℝ} (hη : 0 < η) (uc : Par → ℝ)
+    (huc_spec : ∀ μ ∈ K, 0 < uc μ ∧ uc μ < F.L ∧ fPlus F.L (F.G 0 μ) (F.B 0 μ) (uc μ) = F.bandHi μ)
+    (hucη : ∀ μ ∈ K, 0 < uc μ - 2 * η ∧ uc μ + 2 * η < F.L) :
+    SoftPCCoordC6 F K η uc :=
+  let ⟨D, _⟩ := exists_softPCCoordC6_with_mu0 F hK hH hR hη uc huc_spec hucη
+  ⟨D⟩
+
+/-- info: 'FormalResearch.JacobiEigenvectors.Charts.exists_softPCCoordC6_with_mu0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms exists_softPCCoordC6_with_mu0
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.softPCCoordC6_of_reg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

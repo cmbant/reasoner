@@ -201,10 +201,11 @@ theorem exists_moser_pc_coord_JointC {P : Type*} [TopologicalSpace P] {KP : Set 
         0 ≤ (ζ μ α t ^ 2 - 4 * μ₀ μ α) * (t ^ 2 - α) ∧ (ζ μ α t ^ 2 = 4 * μ₀ μ α ↔ t ^ 2 = α)) ∧
       (∀ μ ∈ KP, ∀ α ∈ Icc 0 α1,
         ζ μ α (Real.sqrt α) = 2 * Real.sqrt (μ₀ μ α) ∧
-        ζ μ α (-Real.sqrt α) = -2 * Real.sqrt (μ₀ μ α)) := by
+        ζ μ α (-Real.sqrt α) = -2 * Real.sqrt (μ₀ μ α)) ∧
+      (∀ μ α, μ₀ μ α = -(α / 2) * wtObs 3 R0 (n + 2) (fun y => -K μ α y) α) := by
   have hR0_lt : -R0 < R0 := by linarith only [hR0]
   -- Step 1: Solve `λ = 3` weighted transport for `g = -K` via `wt_transport_solve_JointC`
-  obtain ⟨c, b, Cc, Cc', Cb, hCc_nn, hCc'_nn, hCb_nn, hb_J, hc_C1, hb_ode, hc_bd, hc'_bd, hb_bd, hc_cont, hc0⟩ :=
+  obtain ⟨c, b, Cc, Cc', Cb, hCc_nn, hCc'_nn, hCb_nn, hb_J, hc_C1, hb_ode, hc_bd, hc'_bd, hb_bd, hc_cont, hc0, hc_eq⟩ :=
     wt_transport_solve_JointC (lam := 3) (R0 := R0) (α0 := α0) (M := M) (Mα := Mα)
       (by norm_num) hR0 hα0 hM hMα h4α0 (m := n) (by omega)
       (g := fun μ α => -(K μ α)) (gα := fun μ α => -(Kα μ α))
@@ -642,7 +643,7 @@ theorem exists_moser_pc_coord_JointC {P : Type*} [TopologicalSpace P] {KP : Set 
     Real.sqrt_le_sqrt (by linarith only [hKbar_lo μ hμ α hα, hk_lo])
   refine ⟨R1, α1, c_lo, C_ζ, C_Z, C_μ, C_μ', μ₀, ζ,
     hR1, hR1_R0, hα1, hα1_α0, h8α1, hc_lo_pos, hC_ζ_nn, hC_Z_pos, hC_μ_nn, hC_μ'_nn,
-    ?_, ?_, ?_, ?_, ?_, ?_, hζ_J, ?_, fun μ hμ α hα i hi t ht => hζ_bd (μ, α) ⟨hμ, hα⟩ i hi t ht, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, hζ_J, ?_, fun μ hμ α hα i hi t ht => hζ_bd (μ, α) ⟨hμ, hα⟩ i hi t ht, ?_, ?_, ?_, ?_, ?_⟩
   · intro μ _; dsimp only [μ₀]; ring
   · intro μ hμ; exact (contDiffOn_id.mul (((hc_C1 μ hμ).mono hsubα).neg)).div_const 2
   · intro μ hμ
@@ -898,6 +899,11 @@ theorem exists_moser_pc_coord_JointC {P : Type*} [TopologicalSpace P] {KP : Set 
     constructor
     · dsimp only [ζ]; rw [hφ_p, hprod]
     · dsimp only [ζ]; rw [hφ_m, mul_neg, hprod]; ring
+  · intro μ α
+    dsimp only [μ₀, Kbar]
+    rw [hc_eq μ α]
+    change α * -wtObs 3 R0 (n + 2) (fun y => -K μ α y) α / 2 = _
+    ring
 
 /-- info: 'FormalResearch.JacobiEigenvectors.Charts.exists_moser_pc_coord_JointC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

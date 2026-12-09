@@ -258,6 +258,10 @@ public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkCasProof
 public import FormalResearch.JacobiEigenvectors.Assembly.M2TurningC4
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkPhaseS0
 public import FormalResearch.JacobiEigenvectors.Assembly.M2CoverGlue
+public import FormalResearch.JacobiEigenvectors.Assembly.M2JointCF
+public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftPow5
+public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftMu0Reg
+public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftPhaseDischarge
 public import FormalResearch.JacobiEigenvectors.Assembly.M2Eigenvalues
 public import FormalResearch.JacobiEigenvectors.Assembly.M2EigenLoc
 public import FormalResearch.JacobiEigenvectors.Assembly.M2EigDensity

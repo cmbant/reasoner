@@ -494,7 +494,11 @@ theorem exists_morse_pc_data_C8 {Par : Type*} [TopologicalSpace Par] (F : Symbol
         (α ≤ τ ^ 2 → Real.sqrt (τ ^ 2 - α) * Kf μ α τ =
           arccoshR Υ * derivWithin (x_of_t μ) (Icc (-R) R) τ ∧ 1 ≤ Υ) ∧
         (τ ^ 2 ≤ α → Real.sqrt (α - τ ^ 2) * Kf μ α τ =
-          Real.arccos Υ * derivWithin (x_of_t μ) (Icc (-R) R) τ ∧ -1 < Υ ∧ Υ ≤ 1)) := by
+          Real.arccos Υ * derivWithin (x_of_t μ) (Icc (-R) R) τ ∧ -1 < Υ ∧ Υ ≤ 1)) ∧
+      (∀ μ ∈ K, ∀ α ∈ Icc (-δ_K) δ_K, ∀ τ ∈ Icc (-R) R,
+        Kf μ α τ = derivWithin (x_of_t μ) (Icc (-R) R) τ *
+          (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ)) ^ (-(1 / 4 : ℝ)) *
+          pcA ((τ ^ 2 - α) / Real.sqrt (E0 F.L (F.G 0 μ) (uc μ + x_of_t μ τ)))) := by
   rcases K.eq_empty_or_nonempty with rfl | hKne
   · refine ⟨η / 4, 1, 1, 1, 1, 1, fun _ x => x, fun _ τ => τ,
       fun _ _ _ => 1, fun _ _ _ => 0,
@@ -502,7 +506,7 @@ theorem exists_morse_pc_data_C8 {Par : Type*} [TopologicalSpace Par] (F : Symbol
       by simp, ⟨by simp, fun i _ => by simp⟩, by simp, by simp, by simp,
       ⟨by simp, fun i _ => by simp⟩, by simp, by simp, by simp,
       ⟨by simp, fun i _ => by simp⟩, ⟨by simp, fun i _ => by simp⟩,
-      by simp, by simp, by simp, by simp⟩
+      by simp, by simp, by simp, by simp, by simp⟩
   obtain ⟨r_u, R, c_t, e_lo, e_hi, t, x_of_t,
       hr_u_pos, hr_u_le, hR_pos, hc_t_pos, he_lo_pos, he_lt,
       hE0_maps, hE0_J, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, hx_zero, hx_inv, hx'_pos⟩ :=
@@ -671,7 +675,7 @@ theorem exists_morse_pc_data_C8 {Par : Type*} [TopologicalSpace Par] (F : Symbol
     hr_u_pos, hr_u_le, hR_pos, hδ_K_pos, hk_lo_pos, hc_t_pos, he_lo_pos,
     hE0_lb, ht_J, ht_zero, ht'_lb, ht_sq, hx_J, hx_zero,
     fun μ hμ τ hτ => ⟨hx_mem μ hμ τ hτ, htx_eq μ hμ τ hτ⟩, hx'_pos,
-    hKf_J, hKα_J, hKf_lb, hKf_dα, hKf0_dα, hdisp⟩
+    hKf_J, hKα_J, hKf_lb, hKf_dα, hKf0_dα, hdisp, fun _ _ _ _ _ _ => rfl⟩
 
 /-- `C^n` inversion of `modelOutAct z_lo m` for any `1 ≤ n`, `|m| ≤ m_hi`, `4 m_hi ≤ z_lo^2 / 2`,
 on `A ∈ [0, A_hi]`. -/

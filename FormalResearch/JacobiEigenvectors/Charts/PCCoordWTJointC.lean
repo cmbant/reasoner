@@ -323,7 +323,8 @@ theorem wt_transport_solve_JointC {P : Type*} [TopologicalSpace P] {K : Set P}
       (∀ μ ∈ K, ∀ α ∈ Icc (-α0) α0, ∀ i ≤ m, ∀ x ∈ Icc (-R0) R0,
         |iteratedDerivWithin i (b μ α) (Icc (-R0) R0) x| ≤ Cb) ∧
       ContinuousOn (fun p : P × ℝ => c p.1 p.2) (K ×ˢ Icc (-α0) α0) ∧
-      (∀ μ ∈ K, c μ 0 = g μ 0 0) := by
+      (∀ μ ∈ K, c μ 0 = g μ 0 0) ∧
+      (∀ μ α, c μ α = wtObs lam R0 (m + 2) (g μ α) α) := by
   set q := m + 2
   have hq3 : 3 ≤ q := by omega
   have hR0_lt : -R0 < R0 := by linarith only [hR0]
@@ -515,7 +516,8 @@ theorem wt_transport_solve_JointC {P : Type*} [TopologicalSpace P] {K : Set P}
   have hCc_nn : 0 ≤ Cc := add_nonneg (Finset.sum_nonneg fun j _ => mul_nonneg hM (hCj_nn j)) (by positivity)
   have hCc'_nn : 0 ≤ Cc' := add_nonneg (Finset.sum_nonneg fun j _ => add_nonneg (mul_nonneg hMα (hCj_nn j)) (mul_nonneg hM (hCj'_nn j))) hCr'
   have hCb_nn : 0 ≤ Cb := add_nonneg (Finset.sum_nonneg fun j _ => mul_nonneg hM (hBj'_nn j)) (by positivity)
-  refine ⟨c, b, Cc, Cc', Cb, hCc_nn, hCc'_nn, hCb_nn, hb_J, ?_, ?_, ?_, ?_, ?_, hc_cont, fun μ _ => wtObs_zero_alpha (by omega) (g μ 0)⟩
+  refine ⟨c, b, Cc, Cc', Cb, hCc_nn, hCc'_nn, hCb_nn, hb_J, ?_, ?_, ?_, ?_, ?_, hc_cont,
+    fun μ _ => wtObs_zero_alpha (by omega) (g μ 0), fun _ _ => rfl⟩
   · intro μ hμ
     have hα_lt : -α0 < α0 := by linarith only [hα0]
     have hudα : UniqueDiffOn ℝ (Icc (-α0) α0) := uniqueDiffOn_Icc hα_lt

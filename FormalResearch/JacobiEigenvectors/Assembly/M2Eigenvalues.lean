@@ -5,6 +5,7 @@ public import FormalResearch.JacobiEigenvectors.Assembly.M1SoftHalfProof
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkCasProof
 public import FormalResearch.JacobiEigenvectors.Assembly.M2BulkPhaseS0
 public import FormalResearch.JacobiEigenvectors.Assembly.M2CoverGlue
+public import FormalResearch.JacobiEigenvectors.Assembly.M2SoftPhaseDischarge
 
 /-!
 # Paper J, Milestone M2: local `Layer4Inputs` at `M = 1` and M2 headlines (`thm:A` (i), `cor:eigen` (a)–(d))
@@ -22,17 +23,16 @@ Source: Paper J `main_results.tex`, `thm:A` (i) and `cor:eigen` (a)–(d); `app_
   `(X, t) ↦ actionS0 (frozenFamily (truncFamily G 1) 1) (μ, t) X` on each bulk block.
   The pointwise-in-`μ` joint `C^3` regularity `BulkPhaseInputs.Sigma_reg` (including through
   hard-edge turning-point collisions) is proved unconditionally in `Assembly/M2BulkPhaseS0.lean`.
-* `SoftPhaseRegM1 G K`: named `Prop` bundling the soft-edge `C^3` regularity inputs at `M = 1`
-  (`bandHi_reg` — proved on master as `bandHi_contDiffOn_of_stdDM` (`Charts/BandHiRegFrozen.lean`), not yet folded out of this premise — together with `muS_reg`
-  for `r = 0` and `Sigma_bdd`) for the soft charts of `truncSM G 1` at both band ends, with
-  `bandHi_close` already discharged by `softPhase_bandHi_close`.
+* `SoftPhaseRegM1 G K`: discharged unconditionally from `IsCompact K`, `HypOn G K`, `DM G K 1`
+  by `softPhaseRegM1_of_dm1` (`Assembly/M2SoftPhaseDischarge.lean`).
 * `exists_local_layer4_m1`: builds `Layer4Inputs G K' 1` on a compact neighbourhood `K' ∈ 𝓝[K] μ0`
-  of every `μ0 ∈ K`, discharging `ChartInputs`, `BulkPhaseInputs.casoratian`, `SoftPhaseInputs.bandHi_close`,
-  and the cover constants `hw, hlt, hJhi, hJlo, hwb, hKidx`.
+  of every `μ0 ∈ K`, discharging `ChartInputs`, `BulkPhaseInputs.casoratian`,
+  `BulkPhaseInputs.Sigma_reg`, all `SoftPhaseInputs` fields at both band ends, and the cover
+  constants `hw, hlt, hJhi, hJlo, hwb, hKidx` (modulo `BulkActionBddM1 G K` alone).
 * **Headlines**:
-  - `thmAi_m2_one`: `ThmAi G K 1` from `[RegularSpace Par]`, `BulkActionBddM1 G K`, `SoftPhaseRegM1 G K`.
-  - `thmAi_m2_zero_of_dm1`: conclusion of `ThmAi G K 0` under `DM G K 1` and the same premises.
-  - `corEigenS1_m2`: `CorEigenS1 G K` (`cor:eigen` (a)) from `[RegularSpace Par]`, `BulkActionBddM1 G K`, `SoftPhaseRegM1 G K`.
+  - `thmAi_m2_one`: `ThmAi G K 1` from `[RegularSpace Par]` and `BulkActionBddM1 G K`.
+  - `thmAi_m2_zero_of_dm1`: conclusion of `ThmAi G K 0` under `DM G K 1` and the same premise.
+  - `corEigenS1_m2`: `CorEigenS1 G K` (`cor:eigen` (a)) from `[RegularSpace Par]` and `BulkActionBddM1 G K`.
   - `corEigen_m2`: full `CorEigen G K M` (`cor:eigen` (a)–(d), all `M : ℕ`), where (b), (c), (d) are
     already unconditional (`Assembly/M2BandSlope.lean`) and (a) is `corEigenS1_m2`.
 -/
@@ -76,35 +76,6 @@ def BulkActionBddM1 (G : SymbolFamily Par) (K : Set Par) : Prop :=
       ‖iteratedFDerivWithin ℝ i
         (fun q : ℝ × ℝ => actionS0 (frozenFamily (truncSM G 1) 1) (μ, q.2) q.1)
         (Icc Jlo Jhi ×ˢ Icc (-t0) t0) p‖ ≤ C
-
-/-- **Soft-edge `C^3` regularity premise at `M = 1`**: supplies the soft half of `truncFamily G 1`
-together with `bandHi_reg` (`ContDiffOn ℝ 3` of `t ↦ X_s^±(μ, t)`, proved in
-`Charts/BandHiReg*.lean`), `muS_reg` (`r = 0`: joint `C^3` in `(α, t)` of `mu_0`), and `Sigma_bdd`
-(uniform `C^3` norm bound of `softSigma`) on both band ends, with a common window width `w > 0`
-chosen before `K', t0` (matching the `δ0`-first quantifier order of `SoftHalfAt`).
-`bandHi_close` is discharged automatically via `softPhase_bandHi_close`. -/
-def SoftPhaseRegM1 (G : SymbolFamily Par) (K : Set Par) : Prop :=
-  ∃ (δup δlo w ρ t_s : ℝ), 0 < δup ∧ 0 < δlo ∧ 0 < w ∧ 0 < ρ ∧ w + ρ ≤ δup ∧ w + ρ ≤ δlo ∧ 0 < t_s ∧
-    ∀ {K' : Set Par} {t0 : ℝ}, IsCompact K' → K' ⊆ K → 0 < t0 → t0 ≤ t_s →
-      ∃ (S : SoftHalf (truncFamily G 1) K' 1 t0 δup δlo),
-        let Fz := frozenFamily (truncSM G 1) 1
-        let Cu := S.softUpL.pairChartL S.softUpR S.mirror_up S.fam_upL
-        let Cl := S.softLoL.pairChartL S.softLoR S.mirror_lo S.fam_loL
-        -- `bandHi_reg` (exact shape of `SoftPhaseInputs.bandHi_reg` at `M = 1`, upper & lower)
-        (∀ μ ∈ K', ContDiffOn ℝ 3 (fun t => Fz.bandHi (μ, t)) (Icc (-t0) t0)) ∧
-        (∀ μ ∈ K', ContDiffOn ℝ 3 (fun t => (negFamily Fz).bandHi (μ, t)) (Icc (-t0) t0)) ∧
-        -- `muS_reg` (`r = 0`, upper & lower)
-        (∀ μ ∈ K', JetRegJ (fun α t => Cu.muS 0 (μ, t) α) (Icc (-(w + ρ)) (w + ρ)) t0 3) ∧
-        (∀ μ ∈ K', JetRegJ (fun α t => Cl.muS 0 (μ, t) α) (Icc (-(w + ρ)) (w + ρ)) t0 3) ∧
-        -- `Sigma_bdd` (upper & lower)
-        (∃ Cbu : ℝ, ∀ μ ∈ K', ∀ j ≤ 1, ∀ i ≤ 3,
-          ∀ p ∈ Icc (Fz.bandHi (μ, 0) - w) (Fz.bandHi (μ, 0) + w) ×ˢ Icc (-t0) t0,
-            ‖iteratedFDerivWithin ℝ i (fun q : ℝ × ℝ => softSigma Cu μ j q.1 q.2)
-              (Icc (Fz.bandHi (μ, 0) - w) (Fz.bandHi (μ, 0) + w) ×ˢ Icc (-t0) t0) p‖ ≤ Cbu) ∧
-        (∃ Cbl : ℝ, ∀ μ ∈ K', ∀ j ≤ 1, ∀ i ≤ 3,
-          ∀ p ∈ Icc ((negFamily Fz).bandHi (μ, 0) - w) ((negFamily Fz).bandHi (μ, 0) + w) ×ˢ Icc (-t0) t0,
-            ‖iteratedFDerivWithin ℝ i (fun q : ℝ × ℝ => softSigma Cl μ j q.1 q.2)
-              (Icc ((negFamily Fz).bandHi (μ, 0) - w) ((negFamily Fz).bandHi (μ, 0) + w) ×ˢ Icc (-t0) t0) p‖ ≤ Cbl)
 
 /-! ### Local bulk half with exported `weberChain` equalities -/
 
@@ -237,16 +208,18 @@ private lemma exists_bulkHalf_m2_local [RegularSpace Par] {F : SymbolFamily Par}
 
 /-! ### Local `Layer4Inputs G K' 1` and M2 headlines -/
 
-/-- **Local `Layer4Inputs G K' 1`** near every `μ0 ∈ K`, from `BulkActionBddM1` and `SoftPhaseRegM1`. -/
+/-- **Local `Layer4Inputs G K' 1`** near every `μ0 ∈ K`, from `BulkActionBddM1` alone
+(`SoftPhaseRegM1 G K` is discharged unconditionally by `softPhaseRegM1_of_dm1`). -/
 theorem exists_local_layer4_m1 [RegularSpace Par] {G : SymbolFamily Par} {K : Set Par}
     (hK : IsCompact K) (hH : HypOn G K) (hD : DM G K 1)
-    (hBulk : BulkActionBddM1 G K) (hSoft : SoftPhaseRegM1 G K) :
+    (hBulk : BulkActionBddM1 G K) :
     ∀ μ0 ∈ K, ∃ K' : Set Par, K' ∈ 𝓝[K] μ0 ∧ K' ⊆ K ∧ IsCompact K' ∧ μ0 ∈ K' ∧
       Nonempty (Layer4Inputs G K' 1) := by
   have hHT : HypOn (truncSM G 1) K := hypOn_truncSM G K 1 hH
   have hDT : DM (truncSM G 1) K 1 := dm_truncSM G K 1 hD
   have hST : StdDM (truncSM G 1) K 1 := stdDM_trunc_one hD
-  obtain ⟨δup, δlo, w, ρ, t_s, hδup, hδlo, hw_pos, hρ_pos, hwu, hwl, hts, hSoftK⟩ := hSoft
+  obtain ⟨δup, δlo, w, ρ, t_s, hδup, hδlo, hw_pos, hρ_pos, hwu, hwl, hts, hSoftK⟩ :=
+    softPhaseRegM1_of_dm1 hK hH hD
   have hDn_trunc : DM (negFamily (truncSM G 1)) K 1 := by
     refine ⟨fun j hj => ⟨(hDT.reg j hj).1, ⟨fun μ hμ => ((hDT.reg j hj).2.1 μ hμ).neg, fun i hi => ?_⟩⟩, ?_⟩
     · exact ((hDT.reg j hj).2.2 i hi).neg.congr fun p _ => iteratedDerivWithin_neg (f := (truncSM G 1).B j p.1)
@@ -549,41 +522,41 @@ theorem exists_local_layer4_m1 [RegularSpace Par] {G : SymbolFamily Par} {K : Se
     hKidx := hKidx_eq
   }⟩⟩
 
-/-- **Milestone M2 headline: `thm:A` (i) at `M = 1`** (`ThmAi G K 1`), from `[RegularSpace Par]`,
-`BulkActionBddM1 G K`, and `SoftPhaseRegM1 G K`. -/
+/-- **Milestone M2 headline: `thm:A` (i) at `M = 1`** (`ThmAi G K 1`), from `[RegularSpace Par]`
+and `BulkActionBddM1 G K`. -/
 theorem thmAi_m2_one [RegularSpace Par] {G : SymbolFamily Par} {K : Set Par}
-    (hBulk : BulkActionBddM1 G K) (hSoft : SoftPhaseRegM1 G K) :
+    (hBulk : BulkActionBddM1 G K) :
     ThmAi G K 1 :=
   thmAi_of_local_layer4 fun hK hH hD μ hμ => by
-    obtain ⟨K', hn, hsub, hc, -, hL⟩ := exists_local_layer4_m1 hK hH hD hBulk hSoft μ hμ
+    obtain ⟨K', hn, hsub, hc, -, hL⟩ := exists_local_layer4_m1 hK hH hD hBulk μ hμ
     exact ⟨K', hn, hsub, hc, hL⟩
 
-/-- **Milestone M2 headline: `thm:A` (i) at `M = 0`** (under `DM G K 1`), from `[RegularSpace Par]`,
-`BulkActionBddM1 G K`, and `SoftPhaseRegM1 G K`. -/
+/-- **Milestone M2 headline: `thm:A` (i) at `M = 0`** (under `DM G K 1`), from `[RegularSpace Par]`
+and `BulkActionBddM1 G K`. -/
 theorem thmAi_m2_zero_of_dm1 [RegularSpace Par] {G : SymbolFamily Par} {K : Set Par}
     (hK : IsCompact K) (hH : HypOn G K) (hD1 : DM G K 1)
-    (hBulk : BulkActionBddM1 G K) (hSoft : SoftPhaseRegM1 G K) :
+    (hBulk : BulkActionBddM1 G K) :
     ∃ (δ Cn C hM : ℝ) (S : ℕ → Par → ℝ → ℝ), 0 < δ ∧ SmoothExt G K 0 S δ Cn ∧
       ActionFormula G K S ∧ EigenRule G K 0 S hM C :=
-  thmAi_zero_concl_of_one (thmAi_m2_one hBulk hSoft) hK hH hD1
+  thmAi_zero_concl_of_one (thmAi_m2_one hBulk) hK hH hD1
 
-/-- **Milestone M2 headline: `cor:eigen` (a)** (`CorEigenS1 G K`), from `[RegularSpace Par]`,
-`BulkActionBddM1 G K`, and `SoftPhaseRegM1 G K`. -/
+/-- **Milestone M2 headline: `cor:eigen` (a)** (`CorEigenS1 G K`), from `[RegularSpace Par]`
+and `BulkActionBddM1 G K`. -/
 theorem corEigenS1_m2 [RegularSpace Par] {G : SymbolFamily Par} {K : Set Par}
-    (hBulk : BulkActionBddM1 G K) (hSoft : SoftPhaseRegM1 G K) :
+    (hBulk : BulkActionBddM1 G K) :
     CorEigenS1 G K :=
   corEigenS1_of_local_layer4 fun hK hH hD μ hμ => by
-    obtain ⟨K', -, hsub, hc, hμK', hL⟩ := exists_local_layer4_m1 hK hH hD hBulk hSoft μ hμ
+    obtain ⟨K', -, hsub, hc, hμK', hL⟩ := exists_local_layer4_m1 hK hH hD hBulk μ hμ
     exact ⟨K', hμK', hsub, hc, hL⟩
 
 /-- **Milestone M2 headline: full `cor:eigen` (a)–(d)** (`CorEigen G K M`, all `M : ℕ`), where
 items (b), (c), (d) are unconditional (`Assembly/M2BandSlope.lean`) and item (a) is
 `corEigenS1_m2`. -/
 theorem corEigen_m2 [RegularSpace Par] {G : SymbolFamily Par} {K : Set Par} (M : ℕ)
-    (hBulk : BulkActionBddM1 G K) (hSoft : SoftPhaseRegM1 G K) :
+    (hBulk : BulkActionBddM1 G K) :
     CorEigen G K M :=
   corEigen_of_local_layer4 M fun hK hH hD μ hμ => by
-    obtain ⟨K', -, hsub, hc, hμK', hL⟩ := exists_local_layer4_m1 hK hH hD hBulk hSoft μ hμ
+    obtain ⟨K', -, hsub, hc, hμK', hL⟩ := exists_local_layer4_m1 hK hH hD hBulk μ hμ
     exact ⟨K', hμK', hsub, hc, hL⟩
 
 /-- info: 'FormalResearch.JacobiEigenvectors.TheoremA.thmAi_m2_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
